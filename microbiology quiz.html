@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Микробиология — Тест</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Noto+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --correct: #10b981;
+    --wrong: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: #1e2d45;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 20% 20%, rgba(0, 229, 255, 0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(124, 58, 237, 0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding-top: 2rem;
+  }
+
+  .header .label {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    opacity: 0.8;
+  }
+
+  .header h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 300;
+  }
+
+  /* PROGRESS */
+  .progress-wrap {
+    margin-bottom: 2rem;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.6rem;
+  }
+
+  .q-counter {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+
+  .score-badge {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    animation: slideUp 0.35s ease;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.5;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .q-text {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.55;
+    color: #f1f5f9;
+    margin-bottom: 1.5rem;
+  }
+
+  /* OPTIONS */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .option {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.85rem 1.1rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    text-align: left;
+    width: 100%;
+    color: var(--text);
+    font-family: 'Noto Sans', sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .option:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(0, 229, 255, 0.05);
+    transform: translateX(3px);
+  }
+
+  .option .opt-letter {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: var(--muted);
+    min-width: 18px;
+    margin-top: 2px;
+    letter-spacing: 0.05em;
+  }
+
+  .option.selected {
+    border-color: var(--accent2);
+    background: rgba(124, 58, 237, 0.12);
+  }
+
+  .option.selected .opt-letter { color: var(--accent2); }
+
+  .option.correct {
+    border-color: var(--correct);
+    background: rgba(16, 185, 129, 0.1);
+  }
+
+  .option.correct .opt-letter { color: var(--correct); }
+
+  .option.wrong {
+    border-color: var(--wrong);
+    background: rgba(239, 68, 68, 0.1);
+  }
+
+  .option.wrong .opt-letter { color: var(--wrong); }
+
+  .option:disabled {
+    cursor: default;
+    transform: none;
+  }
+
+  /* MULTI-SELECT note */
+  .multi-note {
+    font-size: 0.72rem;
+    color: var(--accent2);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .multi-note::before {
+    content: '◈';
+  }
+
+  /* SUBMIT */
+  .submit-btn {
+    width: 100%;
+    padding: 0.9rem;
+    background: linear-gradient(135deg, var(--accent2), #5b21b6);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 1.2rem;
+    transition: all 0.2s ease;
+  }
+
+  .submit-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .next-btn {
+    width: 100%;
+    padding: 0.9rem;
+    background: transparent;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    color: var(--accent);
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 0.6rem;
+    transition: all 0.2s ease;
+  }
+
+  .next-btn:hover { background: rgba(0, 229, 255, 0.06); transform: translateY(-1px); }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 1rem;
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: none;
+  }
+
+  .feedback.show { display: block; animation: fadeIn 0.25s ease; }
+
+  .feedback.ok {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #6ee7b7;
+  }
+
+  .feedback.err {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    color: #fca5a5;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* RESULTS */
+  .results {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    animation: slideUp 0.4s ease;
+  }
+
+  .results-icon {
+    font-size: 4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .results h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, #fff, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .results .score-big {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1;
+    margin: 1rem 0;
+  }
+
+  .results .score-label {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 2rem;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+
+  .stat-box .val {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .stat-box .lbl {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+  }
+
+  .stat-box.green .val { color: var(--correct); }
+  .stat-box.red .val { color: var(--wrong); }
+  .stat-box.blue .val { color: var(--accent); }
+
+  .restart-btn {
+    padding: 0.95rem 2.5rem;
+    background: linear-gradient(135deg, var(--accent2), #5b21b6);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 1rem;
+  }
+
+  .restart-btn:hover { opacity: 0.88; transform: translateY(-2px); }
+
+  /* START SCREEN */
+  .start-screen {
+    text-align: center;
+    padding: 2rem 0;
+    animation: slideUp 0.4s ease;
+  }
+
+  .start-screen .big-icon {
+    font-size: 5rem;
+    margin-bottom: 2rem;
+    display: block;
+  }
+
+  .start-screen h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1rem;
+  }
+
+  .info-chips {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin: 1.5rem 0 2.5rem;
+  }
+
+  .chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .chip span { color: var(--accent); font-weight: 600; }
+
+  .start-btn {
+    padding: 1rem 3rem;
+    background: linear-gradient(135deg, var(--accent), #0099bb);
+    border: none;
+    border-radius: 10px;
+    color: #000;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,229,255,0.2); }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="label">Учебный тренажёр</div>
+    <h1>Микробиология</h1>
+    <p>Тестовые вопросы по курсу</p>
+  </div>
+  <div id="app"></div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  {q:"Вещества, влияющие на микроорганизмы?", opts:["антибиотик","органические кислоты","ферменты","токсины"], correct:[0]},
+  {q:"Вещества, используемые для очистки от микроорганизмов?", opts:["лизол","фермент","антибиотик","комплимент"], correct:[0]},
+  {q:"На сколько групп делятся микроорганизмы по устойчивости к температуре?", opts:["4","3","6","5"], correct:[0]},
+  {q:"Термофильные микроорганизмы — это?", opts:["Теплолюбивые","Холодолюбивые","Мезофилы","Нет правильного ответа"], correct:[0]},
+  {q:"Оптимальная температура роста термофилов?", opts:["50–60°C","20–30°C","30–37°C","70–80°C"], correct:[0]},
+  {q:"Оптимальная температура роста психрофилов?", opts:["15–20°C","35–45°C","5–10°C","50–60°C"], correct:[0]},
+  {q:"Температура роста мезофилов?", opts:["20–45°C","15–20°C","50–60°C","10–15°C"], correct:[0]},
+  {q:"Оптимальный pH для роста холерного вибриона?", opts:["7,6–8,0","20–30","10–15","5–6"], correct:[0]},
+  {q:"Оптимальный pH для роста грибов?", opts:["4–6","10–15","20–30","7–8"], correct:[0]},
+  {q:"Сколько хранятся споры сибирской язвы?", opts:["90 дней","10 лет","70 дней","30 дней"], correct:[1]},
+  {q:"Сколько хранится стафилококк в гное?", opts:["до 200 суток","до 30 суток","до 60 суток","до 100 суток"], correct:[0]},
+  {q:"Сколько времени дифтерийная палочка сохраняется при комнатной температуре?", opts:["до 7 месяцев","10 лет","до 3 месяцев","70 дней"], correct:[0]},
+  {q:"При какой частоте проводится ультразвуковая стерилизация?", opts:["20 кГц и выше","30 кГц и выше","50 кГц и выше","10 кГц и выше"], correct:[0]},
+  {q:"Каким веществом является перекись водорода?", opts:["Окислитель","Галоген","Щёлочь","Альдегид"], correct:[0]},
+  {q:"Как антибиотики влияют на микроорганизмы? (2 правильных ответа)", opts:["Бактериостатическое","Бактерицидное","Антимикробное","Антивирусное"], correct:[0,1], multi:true},
+  {q:"Значение клеточной стенки у микроорганизмов? (2 правильных ответа)", opts:["Придаёт форму клетке","Защищает клетку от воздействий внешней среды","Подвергает клетку лизису","Не участвует в структуре клетки"], correct:[0,1], multi:true},
+  {q:"Значение спор для бактерий? (2 правильных ответа)", opts:["Сохраняет потомство бактерий","Предохраняет от гибели в неблагоприятных условиях","Не имеет значения","Увеличивает скорость размножения"], correct:[0,1], multi:true},
+  {q:"Антибиотики, нарушающие функцию цитоплазматической мембраны? (3 правильных ответа)", opts:["Полимиксин","Грамицидин","Полиеновые антибиотики","Пенициллин"], correct:[0,1,2], multi:true},
+  {q:"Факторы внешней среды, влияющие на микроорганизмы? (3 правильных ответа)", opts:["Температура","Радиация","Высушивание","Замораживание"], correct:[0,1,2], multi:true},
+  {q:"Методы определения чувствительности микроорганизмов к антибактериальным веществам? (3 правильных ответа)", opts:["Диско-диффузионный метод","Метод серийных разведений","Метод Е-тестов","Реакция Кумбса"], correct:[0,1,2], multi:true},
+  {q:"Отношения человека с автохтонными бактериями — пример каких взаимоотношений?", opts:["Мутуализм","Комменсализм","Паразитизм","Антагонизм"], correct:[0]},
+  {q:"Глубина почвы, где чаще всего встречаются микроорганизмы?", opts:["5–15 см","1–4 см","20–30 см","100 см"], correct:[0]},
+  {q:"Для какой бактерии почва является средой обитания?", opts:["Столбняк","Корь","Дифтерия","Коклюш"], correct:[0]},
+  {q:"Бактерии, указывающие на загрязнение почвы свежими фекалиями?", opts:["E.coli","Стафилококк","Энтеробактер","Туберкулёз"], correct:[0]},
+  {q:"Бактерии, указывающие на давнее загрязнение почвы фекалиями?", opts:["Clostridium perfringens","Энтеробактер","Туберкулёз","E.coli"], correct:[0]},
+  {q:"Метод проверки санитарного состояния почвы?", opts:["Титр Perfringens","Индекс Citrobacter","Индекс Столбняка","Индекс Str. faecalis"], correct:[0]},
+  {q:"Сколько микробов в 1 мл воды в полисапробной зоне?", opts:["1 млн и более","100 и более","10 и более","500 и более"], correct:[0]},
+  {q:"В какой зоне воды наблюдается сильная нитрификация?", opts:["Мезасапроб","Полисапроб","Олигосапроб","Фитосапроб"], correct:[0]},
+  {q:"В какой зоне воды нет E. coli?", opts:["Олигосапроб","Мезасапроб","Полисапроб","Фитосапроб"], correct:[0]},
+  {q:"Санитарно-показательная бактерия для оценки качества воды?", opts:["E. coli","Perfringens","Shigella","Ботулизм"], correct:[0]},
+  {q:"Санитарно-показательный микроорганизм воздуха закрытых помещений?", opts:["Staphylococcus aureus","Туберкулёз","Лепра","E. coli"], correct:[0]},
+  {q:"Бактерии кишечной группы инфекций?", opts:["Шигелла","Туберкулёз","C.perfringens","B.cereus"], correct:[0]},
+  {q:"Бактерии, сохраняющиеся в почве несколько 10 лет? (3 правильных ответа)", opts:["Сибирская язва","Столбняк","Ботулизм","Корь"], correct:[0,1,2], multi:true},
+  {q:"Зоны водоёмов по степени загрязнения? (3 правильных ответа)", opts:["Полисапроб","Мезасапроб","Олигосапроб","Фитосапроб"], correct:[0,1,2], multi:true},
+  {q:"Санитарный показатель воздуха закрытых помещений? (2 правильных ответа)", opts:["Стафилококки","Зеленящие стрептококки","Туберкулёзная палочка","Вирус гриппа"], correct:[0,1], multi:true},
+  {q:"Что составляет микрофлору человека?", opts:["Биоценоз микробов","Стафилококки и стрептококки","Микофлора грибов","Совокупность вирусов"], correct:[0]},
+  {q:"Верный ответ о микрофлоре новорождённого?", opts:["Младенец рождается стерильным","Основу микрофлоры составляют бифидобактерии","У младенца формируется аэробная микрофлора","Микробы передаются через родовые пути"], correct:[0]},
+  {q:"рН кожи в норме?", opts:["Кислая среда, pH 5,5","Слабощелочная, pH 8,5","Сильнокислая, рН 2","Нейтральная, pH 7,0"], correct:[0]},
+  {q:"Микроб в спинномозговой жидкости в норме?", opts:["Микробов нет (стерильна)","Стафилококк","Менингококк","Гонококк"], correct:[0]},
+  {q:"В какой части уха в норме находятся микробы?", opts:["Наружное ухо","Среднее ухо","Внутреннее ухо","Во всех"], correct:[0]},
+  {q:"Микроб, доминирующий на языке?", opts:["Str. salivarius","Str. mitis","Str. sanguinis","Str. mutans"], correct:[0]},
+  {q:"Сколько видов микробов в 1 мл слюны?", opts:["200","300","400","500"], correct:[0]},
+  {q:"Что такое патогенность?", opts:["Видоспецифический признак болезнетворного микроорганизма","Признак мутуализма сапрофитного микроба","Характеристика условно-патогенного микроба","Видоспецифический признак условно-патогенного микроба"], correct:[0]},
+  {q:"Что такое вирулентность?", opts:["Степень патогенности культуры","Культивирование всех бактерий","Видоспецифический признак болезнетворного микроорганизма","Характеристика условно-патогенного микроба"], correct:[0]},
+  {q:"Охарактеризуйте экзогенную инфекцию?", opts:["Попадание микроба из внешней среды","Попадание микроба в кровь","Попадание токсина в кровь","Попадание вируса в кровь"], correct:[0]},
+  {q:"Основные факторы трансмиссивного пути передачи?", opts:["Укусы насекомых","Через воду","По воздуху","Через плаценту"], correct:[0]},
+  {q:"Форма инфекции, при которой возбудитель сохраняется в организме годами?", opts:["Персистирующая","Латентная","Инаппарантная","Хроническая"], correct:[0]},
+  {q:"«Трансмиссивный путь передачи» инфекции — это?", opts:["Передача через укусы кровососущих насекомых","Передача через ротовую полость","Воздушно-капельный путь","Через кровь и препараты крови"], correct:[0]},
+  {q:"Охарактеризуйте «зоонозную» инфекцию по источнику возбудителя?", opts:["Источником инфекции является животное","По клиническим формам","По путям передачи","По степени распространения"], correct:[0]},
+  {q:"Пути передачи инфекции? (3 правильных ответа)", opts:["Алиментарный","Моноинфекция","Фекально-оральный","Парентеральный"], correct:[0,2,3], multi:true},
+  {q:"Первая фаза фагоцитоза?", opts:["Адсорбция","Комплимент","Отрицательный","Гемолиз"], correct:[0]},
+  {q:"В каких иммунных реакциях участвует IgE?", opts:["Аллергические реакции","Иммунная память","Иммунотолерантность","Вторичный иммунный ответ"], correct:[0]},
+  {q:"Что лежит в основе серологических реакций?", opts:["Специфическое связывание антигена с антителом","Образование антигена","Связывание микроэлементов","Связывание липидов и белков"], correct:[0]},
+  {q:"Что нужно для реакции агглютинации? (2 правильных ответа)", opts:["Диагностикум (антиген)","Преципитоген","Комплимент","Сыворотка (антитело)"], correct:[0,3], multi:true},
+  {q:"Ген — это?", opts:["Фрагмент молекулы ДНК, контролирующий синтез белка или полипептида","Потомство одной клетки","Изменение последовательности нуклеотидов","Культура из одинаковых клеток"], correct:[0]},
+  {q:"Материальная основа наследственности у микроорганизмов?", opts:["ДНК","РНК","Белок","Липид"], correct:[0]},
+  {q:"Химические мутагены?", opts:["Соли металлов","Рентген","Ультрафиолет","Радиация"], correct:[0]},
+  {q:"Генетические рекомбинации? (3 правильных ответа)", opts:["Трансформация","Конъюгация","Трансдукция","Диссоциация"], correct:[0,1,2], multi:true},
+  {q:"По происхождению мутации делятся на? (2 правильных ответа)", opts:["Спонтанные","Индуцированные","Истинные","Супрессорные"], correct:[0,1], multi:true},
+  {q:"Плазмиды, ответственные за лекарственную устойчивость бактерий?", opts:["R-плазмиды","Ent-плазмиды","F-плазмиды","Col-плазмиды"], correct:[0]},
+  {q:"Вакцина — это?", opts:["Биологически активное вещество для иммунопрофилактики против инфекционных заболеваний","Физическое вещество для иммунопрофилактики","Сыворотка, вырабатывающая антитела","Гибридная клетка"], correct:[0]},
+  {q:"Живая вакцина — это?", opts:["Состоит из живых микроорганизмов с пониженной вирулентностью и сохранённой иммуногенностью","Из убитых микроорганизмов","Убитая физическим и химическим фактором вакцина","При лечении хронической инфекции"], correct:[0]},
+  {q:"При каких заболеваниях применяется вакцина АКДС?", opts:["Дифтерия, коклюш, столбняк","Сибирская язва","Бешенство","Туберкулёз"], correct:[0]},
+  {q:"Кто первым ввёл термин «вакцина»?", opts:["Л. Пастер","Р. Кох","И. Мечников","Гиппократ"], correct:[0]},
+  {q:"Рост E. coli на среде Эндо?", opts:["Красные колонии с металлическим блеском и ровными краями","Бесцветные колонии с ровными краями","Колонии с неровными краями","Крупные белые колонии"], correct:[0]},
+  {q:"Питательные среды для возбудителей дизентерии?", opts:["Среда Плоскирева","Кровяная среда","Сывороточная среда","Среда Сотона"], correct:[0]},
+  {q:"Иммунитет после дизентерии?", opts:["Слабый, кратковременный","Стойкий","Пожизненный","Антитоксический"], correct:[0]},
+  {q:"К какому семейству относятся шигеллы?", opts:["Enterobacteriaceae","Yersinia","Bacillaceae","Corynebacterium"], correct:[0]},
+  {q:"Чем шигеллы отличаются от других энтеробактерий?", opts:["Отсутствием жгутиков","Отсутствием капсулы","Строением ядра","Способностью образовывать колонии"], correct:[0]},
+  {q:"Основной возбудитель шигеллёза в Узбекистане?", opts:["Sh. flexneri","Sh. sonnei","Sh. dysenteriae","Sh. boydii"], correct:[0]},
+  {q:"Брюшной тиф — это?", opts:["Антропоноз","Зооноз","Антропозооноз","Не инфекционное"], correct:[0]},
+  {q:"Возбудитель брюшного тифа?", opts:["Salmonella typhi","Salmonella infantis","Salmonella anatum","Salmonella typhimurium"], correct:[0]},
+  {q:"Какой токсин образуют бактерии брюшного тифа и паратифов?", opts:["Эндотоксин","Экзотоксин","Нейротоксин","Цитотоксин"], correct:[0]},
+  {q:"Какой токсин образует возбудитель ботулизма?", opts:["Нейротоксин","Гистотоксин","Фибролизин","Все перечисленные"], correct:[0]},
+  {q:"При какой температуре токсин C. botulinum разрушается за несколько минут?", opts:["90–100°C","50–55°C","70–75°C","110–120°C"], correct:[0]},
+  {q:"Смертность от ботулизма?", opts:["40–60%","10–20%","30–40%","70–90%"], correct:[0]},
+  {q:"К какому семейству относится возбудитель ботулизма?", opts:["Bacillaceae","Clostridium","Corynebacterium","Borrelia"], correct:[0]},
+  {q:"Длина возбудителя ботулизма?", opts:["4–9 мкм","0,3–1,2 мкм","10–17 мкм","5–15 мкм"], correct:[0]},
+  {q:"Тип дыхания культуры ботулизма?", opts:["Анаэроб","Аэроб","Факультативный анаэроб","Строгий аэроб"], correct:[0]},
+  {q:"Особенности морфологии стрептококков?", opts:["Круглый, грамположительный","Слегка удлинённый, подвижный","Палочковидные, грамположительные","Образует споры, неподвижные"], correct:[0]},
+  {q:"Антигенная структура стафилококка?", opts:["Пептидогликан","Тейхоевая кислота","А-белок","Полисахарид"], correct:[0]},
+  {q:"Что обеспечивает устойчивость стафилококков к противомикробным препаратам?", opts:["R-плазмида","Тейхоевая кислота","Пептидогликан","А-белок"], correct:[0]},
+  {q:"Экзотоксин стрептококков, разрушающий эритроциты и тромбоциты?", opts:["Стрептолизин","Цитотоксин","Лейкоцидин","Убивающий токсин"], correct:[0]},
+  {q:"К какому роду относится возбудитель дифтерии?", opts:["Corynebacteria","Yersinia","Bordatella","Brucella"], correct:[0]},
+  {q:"Питательная среда, дифференцирующая возбудителя дифтерии?", opts:["Среда Клауберга","Среда Ру","МПА","МПБ"], correct:[0]},
+  {q:"Специфическое лечение дифтерии?", opts:["Антитоксическая сыворотка","Антибиотики","Бактериофаг","Сульфаниламидные препараты"], correct:[0]},
+  {q:"К какому роду относится возбудитель коклюша?", opts:["Bordatella","Yersinia","Corynebacteria","Brucella"], correct:[0]},
+  {q:"Пути передачи коклюша и паракоклюша?", opts:["Воздушно-капельным путём","Алиментарным путём","Через посуду","Плацентарным путём"], correct:[0]},
+  {q:"Питательная среда для коклюша и паракоклюша?", opts:["Борде-Жангу","Левин","Эндо","Левенштейн-Йенсен"], correct:[0]},
+  {q:"Иммунитет при коклюше?", opts:["Стойкий, долгосрочный","Нестойкий","Нестерильный","Не остаётся"], correct:[0]},
+  {q:"Для аллергической пробы при туберкулёзе применяют?", opts:["Туберкулин РРД","Вакцина БЦЖ","Убитая вакцина","Бактериофаг"], correct:[0]},
+  {q:"Кожно-аллергическая проба при туберкулёзе?", opts:["Проба Манту","Реакция Райта","Реакция Асколи","Реакция Дик"], correct:[0]},
+  {q:"Расположение микобактерий лепры в мазках?", opts:["В виде пачек сигар","Мелкие коккобактерии","Не изогнутые","Разветвлённые"], correct:[0]},
+  {q:"Учёный, открывший возбудителя лепры?", opts:["Г. Хансен","Р. Кох","Мечников","Л. Пастер"], correct:[0]},
+  {q:"Инкубационный период лепры?", opts:["От 5–6 лет до 30–35 лет","21 день","1 год","Несколько месяцев"], correct:[0]},
+  {q:"Среды для возбудителя лепры?", opts:["Не растёт в питательных средах","Левин","Плоскирев","Эндо"], correct:[0]},
+  {q:"Используется для выращивания анаэробных микроорганизмов?", opts:["Анаэростат","Среда Левина","Среда Эндо","Жёлчный бульон"], correct:[0]},
+  {q:"Пути заражения при газовой гангрене?", opts:["Раневая поверхность","Воздушно-капельный","Неповреждённая кожа","Трансмиссивный"], correct:[0]},
+  {q:"Лечение газовой анаэробной инфекции?", opts:["Поливалентная антитоксическая сыворотка","Живая ослабленная вакцина","Химическая вакцина","Аутовакцина"], correct:[0]},
+  {q:"Токсин столбняка?", opts:["Тетаноспазмин","Энтеротоксин","Эндотоксин","Некротоксин"], correct:[0]},
+  {q:"Основной симптом столбняка?", opts:["Сокращение гладкой мускулатуры","Сокращение мускулатуры кишечника","Сужение кровеносных сосудов","Сужение сосудов головного мозга"], correct:[0]},
+  {q:"Вакцина для иммунизации детей от столбняка?", opts:["АКДС","БЦЖ","СТИ","ТАВТЕ"], correct:[0]},
+  {q:"Возбудители газовой анаэробной инфекции? (3 правильных ответа)", opts:["Cl. Perfringens","Cl. Tetani","Cl. Novi","Cl. Septicum"], correct:[0,2,3], multi:true},
+  {q:"Морфология возбудителя холеры?", opts:["Палочковидные, одножгутиковые, грамотрицательные","Круглая, грамположительная","Слегка удлинённая, подвижная","Образует споры, неподвижна"], correct:[0]},
+  {q:"Патогенный фермент холерного вибриона?", opts:["Нейрамидаза","Плазмокоагулаза","Уреаза","Каталаза"], correct:[0]},
+  {q:"Что берётся для диагностики холеры?", opts:["Рвота, кал","Спинномозговая жидкость","Моча","Жидкость от раны"], correct:[0]},
+  {q:"Морфология возбудителя чумы?", opts:["Яйцевидный, неподвижный, спор не образует","Не образует капсулу, неподвижен","В виде палки с жгутиками","Бобовидная форма"], correct:[0]},
+  {q:"Основной компонент бактерий чумы?", opts:["F-антиген","V-антиген","W-антиген","D-антиген"], correct:[0]},
+  {q:"Кто выделил чистую культуру сибирской язвы в 1876 году?", opts:["Р. Кох","Д.К. Заболотный","И.И. Мечников","Л. Пастер"], correct:[0]},
+  {q:"Метод массового выявления бруцеллёза?", opts:["Реакция Хеддлсона","Проба Манту","Реакция Кумбса","Реакция Райта"], correct:[0]},
+  {q:"К какому семейству вирусов относится возбудитель гриппа?", opts:["Ортомиксовирус","Парамиксовирус","Пикорнавирус","Аденовирус"], correct:[0]},
+  {q:"Источник инфекции при гриппе?", opts:["Больной человек","Реконвалесцент","Животные","Птицы"], correct:[0]},
+  {q:"Антивирусный препарат для лечения гриппа?", opts:["Ремантадин","Интрон","Вальтрекс","Зовиракс"], correct:[0]},
+  {q:"Активная иммунизация против кори?", opts:["Живой вирусной вакциной","Гамма-глобулином","Анатоксином","АКДС-вакциной"], correct:[0]},
+  {q:"Путь передачи кори?", opts:["Воздушно-капельный","Фекально-оральный","Парентеральный","Вертикальный"], correct:[0]},
+  {q:"Источник заболевания при кори?", opts:["Больной человек","Домашние животные","Кровососущие насекомые","Грызуны"], correct:[0]},
+  {q:"Индекс контагиозности при кори?", opts:["96–98%","40%","15–20%","35–50%"], correct:[0]},
+  {q:"Пятна Бельского-Филатова-Коплика — признак?", opts:["Кори","Скарлатины","Ветряной оспы","Аденовирусной инфекции"], correct:[0]},
+  {q:"Инкубационный период вирусного гепатита А?", opts:["14–60 дней","7–17 дней","2–7 дней","1–21 день"], correct:[0]},
+  {q:"Пути передачи вирусного гепатита В?", opts:["Парентеральный","Пищевой","Водный","Контактно-бытовой"], correct:[0]},
+  {q:"Маркеры гепатита В в остром периоде?", opts:["HbsAg, HbeAg","Анти-HBcor IgM","Анти-HBs IgM","Анти-HBeIgM"], correct:[0]},
+  {q:"Геном ВИЧ представлен?", opts:["РНК в ядре вириона","ДНК в ядре вириона","ДНК вне вириона","РНК и ДНК"], correct:[0]},
+  {q:"Пути передачи ВИЧ-инфекции?", opts:["Половой, парентеральный, вертикальный","Половой, бытовой, парентеральный","Половой, через насекомых","Воздушно-капельный"], correct:[0]},
+  {q:"Рецептор клеточной оболочки, чувствительный к ВИЧ?", opts:["CD-4","CD-8","CD-3","CD-124"], correct:[0]},
+  {q:"Наиболее поражаемые клетки при ВИЧ-инфекции?", opts:["T-хелперы, макрофаги-моноциты","Тучные, стромальные","Эпидермальные клетки","Нейтрофилы"], correct:[0]},
+  {q:"К какому семейству относится ВИЧ?", opts:["Ретровирусы","Аденовирусы","Цитомегаловирусы","Герпесвирусы"], correct:[0]},
+  {q:"Какие насекомые заражают малярийным плазмодием?", opts:["Комары рода Анофелес","Клещи","Комары","Вши"], correct:[0]},
+  {q:"Основной метод диагностики малярии?", opts:["Бактериоскопический","Аллергический","Бактериологический","Серологический"], correct:[0]},
+  {q:"Источник инфекции при городском лейшманиозе?", opts:["Больные люди","Больные грызуны","Больные птицы","Больные собаки"], correct:[0]},
+  {q:"Возбудители малярии — это?", opts:["Патогенные простейшие микроорганизмы","Патогенные грибки","Бактерии","Вирусы"], correct:[0]},
+  {q:"Путь передачи малярии?", opts:["Трансмиссивный","Контактный","Алиментарный","Через воду"], correct:[0]},
+  {q:"Лихорадка Ку — это?", opts:["Зооноз","Антропоноз","Антропозооноз","Трансмиссивный"], correct:[0]},
+  {q:"Путь передачи риккетсий от больного к здоровому человеку?", opts:["Трансмиссивный","Воздушно-капельный","Алиментарный","Контактный"], correct:[0]},
+  {q:"Для лаб. диагностики дерматомикозов?", opts:["Микроскопия волос, ногтей, кожных чешуек","Реакция агглютинации","Реакция преципитации","Биологическая проба"], correct:[0]},
+  {q:"Антибиотики для лечения грибковых заболеваний?", opts:["Нистатин","Пенициллин","Перенос генетического материала","Стрептомицин"], correct:[0]},
+  {q:"Антибиотики, полученные из грибов?", opts:["Пенициллин","Цефалоспорин","Гентамицин","Цифлокс"], correct:[0]},
+  {q:"Форма хламидий?", opts:["Грамотрицательный коккоидный","Грамотрицательный палочковидный","Грамположительный коккоидный","Грамположительный палочковидный"], correct:[0]},
+  {q:"Стадия развития хламидиоза в часах?", opts:["24–48 часов","16–18 часов","24–36 часов","12–24 часов"], correct:[0]},
+  {q:"Возбудитель эндемической трахомы?", opts:["Chlamidia trachomatis","Chlamidia pneumoniae","Chl. psittaci","Ricketsia conori"], correct:[0]},
+  {q:"Лептоспироз — это?", opts:["Зооноз","Антропоноз","Антропозооноз","Сапроноз"], correct:[0]},
+  {q:"Фермент, секретируемый T-штаммом микоплазм?", opts:["Уреаза","Гиалуронидаза","Мальтаза","Каталаза"], correct:[0]},
+];
+
+// Shuffle array
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Shuffle options inside a question, keeping correct indices updated
+function shuffleQuestion(q) {
+  const indices = q.opts.map((_, i) => i);
+  const shuffled = shuffle(indices);
+  return {
+    ...q,
+    opts: shuffled.map(i => q.opts[i]),
+    correct: q.correct.map(c => shuffled.indexOf(c))
+  };
+}
+
+const TOTAL = 30;
+let questions = [];
+let current = 0;
+let score = 0;
+let selected = [];
+let answered = false;
+
+function init() {
+  const pool = shuffle(ALL_QUESTIONS).slice(0, TOTAL);
+  questions = pool.map(shuffleQuestion);
+  current = 0;
+  score = 0;
+  selected = [];
+  answered = false;
+  renderStart();
+}
+
+function renderStart() {
+  document.getElementById('app').innerHTML = `
+    <div class="start-screen">
+      <span class="big-icon">🔬</span>
+      <h2>Тест по микробиологии</h2>
+      <p style="color:var(--muted);font-size:0.9rem;line-height:1.7;max-width:420px;margin:0 auto 0.5rem">
+        Проверьте свои знания по основным темам курса.<br>Вопросы перемешиваются случайным образом.
+      </p>
+      <div class="info-chips">
+        <div class="chip"><span>30</span> вопросов</div>
+        <div class="chip"><span>~</span> 20 минут</div>
+        <div class="chip">Один или несколько ответов</div>
+      </div>
+      <button class="start-btn" onclick="startTest()">Начать тест</button>
+    </div>
+  `;
+}
+
+function startTest() {
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const isMulti = q.multi;
+  const pct = (current / TOTAL) * 100;
+  const letters = ['A','B','C','D','E','F'];
+
+  document.getElementById('app').innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span class="q-counter">Вопрос ${current + 1} / ${TOTAL}</span>
+        <span class="score-badge">Правильных: ${score}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="card">
+      <div class="q-num">Вопрос № ${current + 1}</div>
+      ${isMulti ? '<div class="multi-note">Выберите несколько правильных ответов</div>' : ''}
+      <div class="q-text">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((opt, i) => `
+          <button class="option" id="opt-${i}" onclick="select(${i})" data-idx="${i}">
+            <span class="opt-letter">${letters[i]}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <button class="submit-btn" id="submit-btn" onclick="checkAnswer()" ${selected.length === 0 ? 'disabled' : ''}>
+        Проверить ответ
+      </button>
+    </div>
+  `;
+  selected = [];
+  answered = false;
+}
+
+function select(idx) {
+  if (answered) return;
+  const q = questions[current];
+  const btn = document.getElementById(`opt-${idx}`);
+
+  if (q.multi) {
+    const pos = selected.indexOf(idx);
+    if (pos === -1) {
+      selected.push(idx);
+      btn.classList.add('selected');
+    } else {
+      selected.splice(pos, 1);
+      btn.classList.remove('selected');
+    }
+  } else {
+    selected = [idx];
+    document.querySelectorAll('.option').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  const submitBtn = document.getElementById('submit-btn');
+  if (submitBtn) submitBtn.disabled = selected.length === 0;
+}
+
+function checkAnswer() {
+  if (answered || selected.length === 0) return;
+  answered = true;
+  const q = questions[current];
+  const correct = q.correct;
+
+  // Disable all
+  document.querySelectorAll('.option').forEach(b => b.disabled = true);
+
+  // Mark correct/wrong
+  q.opts.forEach((_, i) => {
+    const btn = document.getElementById(`opt-${i}`);
+    if (correct.includes(i)) {
+      btn.classList.remove('selected');
+      btn.classList.add('correct');
+    } else if (selected.includes(i)) {
+      btn.classList.remove('selected');
+      btn.classList.add('wrong');
+    }
+  });
+
+  // Check if fully correct
+  const selectedSorted = [...selected].sort().join(',');
+  const correctSorted = [...correct].sort().join(',');
+  const isCorrect = selectedSorted === correctSorted;
+
+  if (isCorrect) score++;
+
+  const fb = document.getElementById('feedback');
+  if (isCorrect) {
+    fb.className = 'feedback show ok';
+    fb.textContent = '✓ Правильно!';
+  } else {
+    const correctTexts = correct.map(i => q.opts[i]).join(', ');
+    fb.className = 'feedback show err';
+    fb.textContent = `✗ Неверно. Правильный ответ: ${correctTexts}`;
+  }
+
+  // Change submit to next
+  const submitBtn = document.getElementById('submit-btn');
+  submitBtn.textContent = current < TOTAL - 1 ? 'Следующий вопрос →' : 'Завершить тест';
+  submitBtn.className = 'next-btn';
+  submitBtn.disabled = false;
+  submitBtn.onclick = nextQuestion;
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= TOTAL) {
+    renderResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function renderResults() {
+  const pct = Math.round((score / TOTAL) * 100);
+  let grade, icon;
+  if (pct >= 90) { grade = 'Отлично!'; icon = '🏆'; }
+  else if (pct >= 70) { grade = 'Хорошо!'; icon = '✅'; }
+  else if (pct >= 50) { grade = 'Удовлетворительно'; icon = '📚'; }
+  else { grade = 'Нужно повторить'; icon = '💪'; }
+
+  document.getElementById('app').innerHTML = `
+    <div class="results">
+      <div class="results-icon">${icon}</div>
+      <h2>${grade}</h2>
+      <div class="score-big">${pct}%</div>
+      <div class="score-label">Правильных ответов: ${score} из ${TOTAL}</div>
+      <div class="stats-grid">
+        <div class="stat-box green">
+          <div class="val">${score}</div>
+          <div class="lbl">Правильно</div>
+        </div>
+        <div class="stat-box red">
+          <div class="val">${TOTAL - score}</div>
+          <div class="lbl">Неверно</div>
+        </div>
+        <div class="stat-box blue">
+          <div class="val">${pct}%</div>
+          <div class="lbl">Результат</div>
+        </div>
+      </div>
+      <button class="restart-btn" onclick="init()">Пройти снова</button>
+    </div>
+  `;
+}
+
+// Start
+init();
+</script>
+</body>
+</html>
